@@ -1,0 +1,13 @@
+.navbar {
+    background-color: azure;
+    padding-inline: var(--inline-page-padding);
+    padding-block: var(--block-page-padding);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav_actions {
+    display: flex;
+    gap: 16px;
+}

@@ -1,0 +1,9 @@
+.assistant_menu {
+    /* display: flex;
+    flex-direction: column; */
+    gap: 20px;
+    padding: 20px;
+    /* background-color: var(--foreground); */
+    /* color: var(--background); */
+    border: 1px solid var(--gray-alpha-200);
+}
