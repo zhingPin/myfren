@@ -22,7 +22,7 @@ const Assistants = () => {
                 {/* <AssistantMenu type='my' /> */}
 
                 {/* <h3>all agents</h3> */}
-                <AssistantMenu type='public' />
+                {/* <AssistantMenu type='public' /> */}
 
             </div>
 
