@@ -15,8 +15,7 @@ export const getAllAssistants = async (): Promise<Assistant[]> => {
         `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/assistants`,
         {
             method: 'GET',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
+
         }
     );
 
@@ -55,7 +54,7 @@ export default async function AssistantMenu({ type }: AssistantMenuProps) {
     // e.g., const assistants = type === 'my' ? await getMyAssistants() : await getAllAssistants();
 
     const assistants = await getAllAssistants();
-
+    if (!assistants) { console.log("cannot read assistants") }
     return (
         // <div className={styles.assistant_menu}>
         <div className="menu_list">
