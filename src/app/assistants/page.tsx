@@ -18,7 +18,7 @@ const Assistants = () => {
             </Link>
             <div className="container_grid">
 
-                {/* <h3>my agents</h3> */}
+                <h3>my agents</h3>
                 <AssistantMenu type='my' />
 
                 {/* <h3>all agents</h3> */}
