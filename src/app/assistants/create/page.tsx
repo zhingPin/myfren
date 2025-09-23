@@ -11,10 +11,12 @@ interface Tool {
 
 // Server Component by default
 const CreateAssistantPage = async () => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/assistants/tools`, {
+    const res = await fetch(`${process.env.__NEXT_PRIVATE_ORIGIN}/api/assistants/tools`, {
+        // const res = await fetch(`/api/assistants/tools`, {
+
         cache: "no-store",
     });
-    // 
+    console.log("url", process.env.__NEXT_PRIVATE_ORIGIN)
     if (!res.ok) {
         return <div className={styles.error}>Failed to load tools.</div>;
     }
