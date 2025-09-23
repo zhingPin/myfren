@@ -14,7 +14,7 @@ const CreateAssistantPage = async () => {
     const res = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/assistants/tools`, {
         cache: "no-store",
     });
-
+    // 
     if (!res.ok) {
         return <div className={styles.error}>Failed to load tools.</div>;
     }
