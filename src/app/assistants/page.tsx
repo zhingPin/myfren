@@ -3,7 +3,7 @@ import styles from './page.module.css'
 import AssistantMenu from '@/components/assistantManager/assistantMenu/assistantMenu'
 import Button from '@/components/button/button'
 import { AiFillAndroid } from "react-icons/ai";
-import Link from 'next/link';
+// import Link from 'next/link';
 
 const Assistants = () => {
     return (
