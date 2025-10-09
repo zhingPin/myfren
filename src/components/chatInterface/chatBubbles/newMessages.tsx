@@ -16,7 +16,7 @@ const NewMessages = () => {
 
     return (
         < >
-            {newMessages.map((msg, index) => (
+            {newMessages.length > 0 && newMessages.map((msg, index) => (
                 <div
                     key={msg._id || index}
                     className={`${styles.message} ${msg.sender === "user" ? styles.user : styles.ai}`}

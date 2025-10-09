@@ -48,11 +48,26 @@ form {
   padding: 1rem;
 }
 
+a,
 button {
   cursor: pointer;
-  /* border: none; */
-  /* background: none; */
   font: inherit;
+  text-align: center;
+  background-color: #f2f2f2;
+  padding: 2px;
+
+}
+
+button {
+  background-color: #2563eb;
+  color: white;
+  border: 1px solid black;
+}
+
+span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  /* white-space: nowrap; */
 }
 
 button,
@@ -63,6 +78,7 @@ li {
   /* padding: none; */
   border: none;
   list-style: none;
+
 }
 
 .container_grid {
@@ -73,7 +89,7 @@ li {
 }
 
 .menu_list {
-  max-height: 240px;
+  /* max-height: 240px; */
   overflow-y: auto;
   border: 1px solid #ccc;
   padding: 0.5rem;

@@ -7,3 +7,28 @@
     /* color: var(--background); */
     border: 1px solid var(--gray-alpha-200);
 }
+
+
+
+.edit_btn {
+    border: 1px solid black;
+}
+
+.assistant_list {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    /* justify-content: space-between; */
+}
+
+/* .assistant_list {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+} */
+
+.selected {
+    color: #345fd2;
+    /* subtle highlight */
+    border-radius: 6px;
+}

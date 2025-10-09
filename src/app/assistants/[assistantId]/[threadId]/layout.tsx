@@ -22,7 +22,7 @@ export default async function RootLayout({
 
     // ✅ You can fetch initial messages or any other data here
     const initialMessages = await getAllMessages(threadId);
-    console.log("Initial messages in layout received");
+    // console.log("Initial messages in layout received");
     // console.log("Initial messages in layout received", initialMessages);
     if (!initialMessages) {
         return <div>Loading...</div>;

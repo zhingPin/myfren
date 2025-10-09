@@ -2,7 +2,7 @@
 import { useFormStatus } from "react-dom"
 import styles from "./submitBtn.module.css"
 import { useChat } from "@/context/chat/useChat"
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { createAssistant } from "@/actions/api-actions"
 
@@ -15,39 +15,60 @@ const SubmitBtn = (props: Props) => {
   const router = useRouter()
   const { pending, data } = useFormStatus()
   const { type, redirect } = props
+  const { setIsLoading, setCurrentContent, sendAndPoll, addNewMessage } = useChat()
 
-  const { setIsLoading, setCurrentContent } = useChat()
+  const prevPendingRef = useRef(false)
+  const sendAndPollRef = useRef(sendAndPoll)
+  const contentRef = useRef<string>("")
 
-  // Handle user message updates
   useEffect(() => {
-    if (type === "sendUserMessage") {
+    sendAndPollRef.current = sendAndPoll
+  }, [sendAndPoll])
 
-      if (pending) {
+  useEffect(() => {
+    const handleSendMessage = async () => {
+      if (type !== "sendUserMessage") return
+
+      if (pending && !prevPendingRef.current) {
         const content = data?.get("content") as string | undefined
-        if (content) setCurrentContent(content)
-        setIsLoading(true)
-      } else {
-        setIsLoading(false)
-      }
-    }
-  }, [pending, data, type])
+        if (content) {
+          console.log("[v0] [SubmitBtn] 📨 Sending message:", content)
+          contentRef.current = content
+          setCurrentContent(content)
+          setIsLoading(true)
 
-  // Handle assistant creation
+          addNewMessage({
+            _id: Date.now().toString(),
+            sender: "user",
+            content: [{ type: "text", text: { value: content } }],
+            threadId: "",
+            timestamp: new Date(),
+          })
+        }
+      }
+
+      if (!pending && prevPendingRef.current) {
+        console.log("[v0] [SubmitBtn] ✅ Form complete, starting poll with content:", contentRef.current)
+
+        if (contentRef.current) {
+          await sendAndPollRef.current(contentRef.current)
+          contentRef.current = ""
+        } else {
+          console.warn("[v0] [SubmitBtn] ⚠️ No content in ref, skipping poll")
+        }
+      }
+
+      prevPendingRef.current = pending
+    }
+
+    handleSendMessage()
+  }, [pending, data, type, setCurrentContent, setIsLoading, addNewMessage])
+
   useEffect(() => {
     const create = async () => {
       if (type === "createAssistant" && pending && data) {
         try {
-          // const name = data.get("name") as string
-          // const prompt = data.get("prompt") as string
-          // const toolNames = data.getAll("toolNames") as string[]
-
-          // const res = await fetch("/api/assistants", {
-          //   method: "POST",
-          //   headers: { "Content-Type": "application/json" },
-          //   body: JSON.stringify({ name, prompt, toolNames }),
-          // })
           const res = await createAssistant(data)
-
 
           if (!res.ok) throw new Error("Failed to create assistant")
           if (redirect) {
@@ -63,11 +84,7 @@ const SubmitBtn = (props: Props) => {
   }, [pending, data, type, router, redirect])
 
   return (
-    <button
-      className={styles.sendButton}
-      type="submit"
-      disabled={pending}
-    >
+    <button className={styles.sendButton} type="submit" disabled={pending}>
       {pending
         ? type === "sendUserMessage"
           ? "Sending..."

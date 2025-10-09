@@ -9,21 +9,20 @@ const Assistants = () => {
     return (
         <div className={styles.page}>
             <h3>Agents</h3>
-            <Link href="/assistants/create">
-                <Button
-                    btnName='Create Agent'
-                    variant='primary'
-                    icon={<AiFillAndroid />}
-                />
-            </Link>
+            {/* <Link href="/assistants/create"> */}
+            <Button
+                btnName='Create Agent'
+                variant='primary'
+                icon={<AiFillAndroid />}
+            />
+
+            {/* <span>Create Agent</span>
+                {<AiFillAndroid />} */}
+            {/* </Link> */}
             <div className="container_grid">
-
-                <h3>my agents</h3>
-                {/* <AssistantMenu type='my' /> */}
-
-                {/* <h3>all agents</h3> */}
+                <AssistantMenu type='my' />
+                {/* <div></div> */}
                 <AssistantMenu type='public' />
-
             </div>
 
         </div>

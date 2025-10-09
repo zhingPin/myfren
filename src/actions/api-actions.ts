@@ -1,6 +1,7 @@
+// "use server";
 // import { revalidatePath } from "next/cache";
 
-const baseUrl = process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL || "http://localhost:3001";
+const baseUrl = process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL || "http://localhost:3000";
 
 export async function updateAssistant(assistantId: string, formData: FormData) {
     // Extract prompt
@@ -84,52 +85,6 @@ export const getAssistants = async (): Promise<Assistant[]> => {
         : [];
 };
 
-export const createMessage = async (content: string, threadId: string) => {
-    try {
-        const res = await fetch(
-            `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/chat/${threadId}/loop`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ content, sender: "user" }), // empty content to just trigger status check
-                cache: "no-store",
-            }
-        );
-
-        if (!res.ok) {
-            // throw new Error("Failed to send message");
-            return null;
-        }
-
-        const data = await res.json();
-        if (data) {
-            await getAllMessages(threadId);
-        }
-        console.log("Message sent:", data); // Debugging: log the received data
-        return data;
-    } catch (error) {
-        console.log("Error sending message: ", error);
-        throw error; // Rethrow the error to be handled by the caller
-    }
-};
-
-// Get all messages by threadId
-export const getAllMessages = async (threadId: string) => {
-
-    try {
-        const res = await fetch(
-            `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/thread/${threadId}/messages`
-        );
-        const data = await res.json();
-        // console.log("Received messages data:", data); // Debugging: log the received data
-        return data.status === "success" ? data.data.messages : [];
-    } catch (error) {
-        console.error("Error fetching messages:", error);
-        return [];
-    }
-};
 
 export const getThreadsByAssistant = async (assistantId: string) => {
     if (!assistantId) {
@@ -208,34 +163,134 @@ export function getStreamedResponse(threadId: string) {
     return es; // so caller can close it manually if needed
 }
 
-// option 1: loop
+
+
+
+// Get all messages by threadId
+export const getAllMessages = async (threadId: string) => {
+
+    try {
+        const res = await fetch(
+            `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/thread/${threadId}/messages`
+        );
+        const data = await res.json();
+        // console.log("Received messages data:", data); // Debugging: log the received data
+        return data.status === "success" ? data.data.messages : [];
+    } catch (error) {
+        console.error("Error fetching messages:", error);
+        return [];
+    }
+};
+
+export const createMessage = async (content: string, threadId: string) => {
+    try {
+        const res = await fetch(
+            `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/chat/${threadId}/chat`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ content, sender: "user" }), // empty content to just trigger status check
+                cache: "no-store",
+            }
+        );
+
+        if (!res.ok) {
+            // throw new Error("Failed to send message");
+            return null;
+        }
+
+        const data = await res.json()
+        const status = res.status
+        if (!res.ok) {
+            console.error("[createMessage] Failed to send:", res.status, data)
+            return null
+        }
+
+        console.log("[createMessage] Message sent:", data, "res.status", status)
+        return data
+    } catch (error) {
+        console.log("Error sending message: ", error);
+        throw error; // Rethrow the error to be handled by the caller
+    }
+};
+
+
+export async function pollLoop2(
+    threadId: string,
+
+) {
+    const res = await fetch(`${baseUrl}/api/v1/chat/${threadId}/chat`);
+    const data = await res.json();
+
+    try {
+        if (res.status === 200 && data.data?.assistantResponse) {
+            return data.data.assistantResponse;
+        }
+
+        if (res.status === 202) {
+            return null;
+        }
+    } catch (error) {
+        console.error("Error in pollLoop2:", error);
+        return null;
+    }
+
+
+}
 export async function pollLoop(
     threadId: string,
     content: string,
-    maxRetries = 10,
-    interval = 3000
+    runId?: string,
+    maxRetries = 20,
+    interval = 2000
 ) {
     for (let i = 0; i < maxRetries; i++) {
-        const res = await fetch(`${baseUrl}/api/v1/chat/${threadId}/loop`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ content, sender: "user" }),
-        });
+        try {
+            // const res = await fetch(`${baseUrl}/api/v1/chat/${threadId}/chat`);
+            // const res = await fetch(`${baseUrl}/api/v1/chat/${threadId}/status`);
+            const res = await fetch(`${baseUrl}/api/v1/chat/${threadId}/chat`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ content, sender: "user" }),
+            });
 
-        const data = await res.json();
-        console.log("pollLoop response data:", data);
-        if (data.data?.assistantResponse) {
-            console.log("pollLoop response received:", data.data.assistantResponse);
-            return data.data.assistantResponse; // ✅ only return when we have a response
+            const data = await res.json();
+
+            console.log(`[pollLoop] attempt ${i + 1}`, data);
+
+            if (res.status === 200 && data.data?.assistantResponse) {
+                return data.data.assistantResponse;
+            }
+
+            if (res.status === 200 && !data.data?.assistantResponse) {
+                console.warn(`[pollLoop] 200 OK but no response yet`);
+                await new Promise(r => setTimeout(r, interval));
+                continue;
+            }
+
+            if (res.status === 202) {
+                await new Promise(r => setTimeout(r, interval));
+                continue;
+            }
+
+            console.warn(`[pollLoop] Unexpected status`, res.status, data);
+        } catch (err) {
+            console.error("[pollLoop] error", err);
+            await new Promise(r => setTimeout(r, interval));
         }
-
-        console.log(`pollLoop attempt ${i + 1}: no response yet, retrying...`);
-        await new Promise((r) => setTimeout(r, interval));
     }
 
-    // throw new Error("Assistant response not received in time.");
-    return { id: "error", content: "Error: Assistant response not received in time.", sender: "assistant", threadId, timestamp: new Date() };
+    return {
+        _id: "timeout",
+        sender: "assistant",
+        content: [{ type: "text", text: { value: "Assistant took too long to respond." } }],
+        threadId,
+        timestamp: new Date(),
+    };
 }
+
 
 
 // option 2: send + stream

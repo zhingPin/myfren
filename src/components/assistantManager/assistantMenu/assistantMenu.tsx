@@ -1,5 +1,5 @@
 import Link from 'next/link';
-// import styles from './assistantMenu.module.css';
+import styles from './assistantMenu.module.css';
 
 interface Assistant {
     _id: string;
@@ -8,6 +8,7 @@ interface Assistant {
 
 interface AssistantMenuProps {
     type: 'public' | 'my'; // optional prop
+    selectedAssistant?: string
 }
 
 export const getAllAssistants = async (): Promise<Assistant[]> => {
@@ -49,31 +50,42 @@ export const getThreadsByAssistant = async (assistantId: string) => {
     }
 };
 
-export default async function AssistantMenu({ type }: AssistantMenuProps) {
-    // Later you can switch API call based on type
-    // e.g., const assistants = type === 'my' ? await getMyAssistants() : await getAllAssistants();
-
+export default async function AssistantMenu({ type, selectedAssistant }: AssistantMenuProps) {
     const assistants = await getAllAssistants();
-    if (!assistants) { console.log("cannot read assistants") }
+    if (!assistants) {
+        console.log("cannot read assistants");
+    }
+
     return (
-        // <div className={styles.assistant_menu}>
         <div className="menu_list">
-            <h3>{type === 'my' ? 'My Assistants' : 'Public Assistants'}</h3>
-
+            <h3>{type === "my" ? "My Assistants" : "Public Assistants"}</h3>
             <ul>
-                {assistants.map((assistant) => (
-                    <li key={assistant._id}>
-                        <Link
-                            href={`/assistants/${assistant._id}`}
-                            className={assistant._id ? "font-bold text-blue-500" : ""}
+                {assistants.map((assistant) => {
+                    const isSelected = assistant._id === selectedAssistant;
+                    return (
+                        <li
+                            key={assistant._id}
+                            className={`${styles.assistant_list} ${isSelected ? styles.selected : ""}`}
                         >
-                            {assistant.name}
-                            {/* (ID: {assistant._id}) */}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+                            <div>
+                                <Link
+                                    href={`/assistants/${assistant._id}`}
+                                    className={isSelected ? "font-bold text-blue-600" : "text-blue-500"}
+                                >
+                                    <span>{assistant.name}</span>
+                                </Link>
+                            </div>
 
+                            <Link
+                                href={`/assistants/${assistant._id}/edit`}
+                                className={styles.edit_btn}
+                            >
+                                edit assistant
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
         </div>
     );
 }

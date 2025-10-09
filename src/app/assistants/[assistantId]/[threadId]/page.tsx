@@ -11,19 +11,6 @@ interface PageProps {
   params: Promise<{ id: string; threadId: string }>; // Ensure params is properly awaited
 }
 
-// export const getAllMessages = async (threadId: string) => {
-//   try {
-//     const res = await fetch(
-//       `${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/thread/${threadId}/messages`
-//     );
-//     const data = await res.json();
-//     return data.status === "success" ? data.data.messages : [];
-//   } catch (error) {
-//     console.error("Error fetching messages:", error);
-//     return [];
-//   }
-// };
-
 const Page = async ({ params }: PageProps) => {
   const { threadId } = await params; // ✅ Await the entire params object
   if (!threadId) {
@@ -34,7 +21,7 @@ const Page = async ({ params }: PageProps) => {
   // let sending = false; // Local variable instead of state
   const messages = await getAllMessages(threadId);
 
-  console.log("Params object:", threadId); // Debugging
+  console.log("Params object: threadId:", threadId); // Debugging
   // console.log("Messages:", messages[0]); // Debugging: log the messages received
   return (
     // <main className="page">

@@ -84,12 +84,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     try {
-        const body = await request.json()
+        // const body = await request.json()
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_EXPRESS_TEST__BASE_URL}/api/v1/assistants/${assistantId}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            // body: JSON.stringify(body),
         })
 
         if (!res.ok) {
@@ -97,7 +97,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         }
 
         const result = await res.json()
-        return NextResponse.json(result)
+        console.log("new thread created (ID):", result.data.newThread._id)
+        return NextResponse.json(result.data.newThread)
     } catch (error) {
         console.error("Error creating resource:", error)
         return NextResponse.json({ error: "Failed to create resource" }, { status: 500 })

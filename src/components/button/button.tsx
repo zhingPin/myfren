@@ -6,6 +6,7 @@ import Image, { StaticImageData } from "next/image";
 
 // Define the type for the component props
 type ButtonProps = {
+    // type?: "navigate" | "submit"
     btnName: string;
     variant?: 'primary' | 'secondary'; // Example variant prop
     handleClick?: () => void;

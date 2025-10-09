@@ -7,6 +7,8 @@
     --button-secondary-hover: #f2f2f2;
     padding: var(--inline-page-padding);
     gap: 1rem;
+
+
     display: flex;
     flex-direction: column;
 
@@ -95,7 +97,7 @@
 }
 
 a.primary {
-    background: var(--foreground);
+    /* background: var(--foreground); */
     color: var(--background);
     gap: 8px;
 }

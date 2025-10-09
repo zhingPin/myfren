@@ -1,3 +1,4 @@
+"use client";
 import styles from "./chatBubbles.module.css";
 import MessageEnd from "./messageEnd";
 import NewMessages from "./newMessages";
